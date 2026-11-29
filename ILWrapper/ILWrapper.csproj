@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
+    <Platforms>AnyCPU;x64</Platforms>
     <OutputType>Library</OutputType>
     <Version>1.0.5</Version>
     <Copyright>Copyright © 2021 MaxHwoy</Copyright>
@@ -10,20 +11,22 @@
     <Authors>MaxHwoy</Authors>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget Condition="'$(Platform)'=='AnyCPU'">x86</PlatformTarget>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget Condition="'$(Platform)'=='AnyCPU'">x86</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Drawing.Common" Version="5.0.3" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- The native DevIL and ILU libraries: the 32-bit ones here, the 64-bit ones in x64Libs (git ignores folders named x64).
+       Each build copies its own to the output as DevIL.dll and ILU.dll. -->
+  <ItemGroup Condition="'$(Platform)'!='x64'">
     <None Update="DevIL.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -31,5 +34,21 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <ItemGroup Condition="'$(Platform)'=='x64'">
+    <None Update="x64Libs\DevIL.dll">
+      <Link>DevIL.dll</Link>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="x64Libs\ILU.dll">
+      <Link>ILU.dll</Link>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <Target Name="WarnMissingX64Libraries" BeforeTargets="Build"
+          Condition="'$(Platform)'=='x64' And (!Exists('x64Libs\DevIL.dll') Or !Exists('x64Libs\ILU.dll'))">
+    <Warning Text="The 64-bit DevIL.dll and ILU.dll are missing from $(MSBuildProjectDirectory)\x64Libs, so this x64 build has no image libraries." />
+  </Target>
 
 </Project>
