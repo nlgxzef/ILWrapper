@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <Platforms>AnyCPU;x64</Platforms>
     <OutputType>Library</OutputType>
-    <Version>1.0.5</Version>
+    <Version>1.1.0</Version>
     <Copyright>Copyright © 2021 MaxHwoy</Copyright>
     <Company>MaxHwoy</Company>
     <Description>Wrapper .NET Core library around DevIL, IL, and ILU libraries.</Description>
